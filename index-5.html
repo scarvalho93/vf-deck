@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a0a" />
+<title>Reinventing Conversational AI — VodafoneThree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,800;9..144,900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --fg: #fafafa;
+  --fg-dim: #a3a3a3;
+  --fg-subtle: #525252;
+  --border: rgba(255,255,255,0.1);
+  --border-strong: rgba(255,255,255,0.2);
+  --accent: #a855f7;
+  --accent-2: #ec4899;
+  --accent-soft: rgba(168, 85, 247, 0.15);
+  --card: rgba(255,255,255,0.04);
+  --card-hover: rgba(255,255,255,0.07);
+  --motion-scale: 1;
+  --t-fast: calc(200ms * var(--motion-scale));
+  --t-med: calc(500ms * var(--motion-scale));
+  --t-slow: calc(900ms * var(--motion-scale));
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+[data-theme="editorial"] {
+  --bg: #0a0a0a; --fg: #fafafa; --fg-dim: #a3a3a3; --fg-subtle: #525252;
+  --border: rgba(255,255,255,0.1); --border-strong: rgba(255,255,255,0.2);
+  --accent: #a855f7; --accent-2: #ec4899;
+  --accent-soft: rgba(168,85,247,0.15);
+  --card: rgba(255,255,255,0.04); --card-hover: rgba(255,255,255,0.07);
+}
+[data-theme="light"] {
+  --bg: #f5f3ee; --fg: #0a0a0a; --fg-dim: #525252; --fg-subtle: #a3a3a3;
+  --border: rgba(0,0,0,0.12); --border-strong: rgba(0,0,0,0.25);
+  --accent: #6b21a8; --accent-2: #be185d;
+  --accent-soft: rgba(107,33,168,0.1);
+  --card: rgba(0,0,0,0.03); --card-hover: rgba(0,0,0,0.06);
+}
+[data-theme="monochrome"] {
+  --bg: #111111; --fg: #f5f5f5; --fg-dim: #a3a3a3; --fg-subtle: #525252;
+  --border: rgba(255,255,255,0.12); --border-strong: rgba(255,255,255,0.3);
+  --accent: #f5f5f5; --accent-2: #a3a3a3;
+  --accent-soft: rgba(255,255,255,0.08);
+  --card: rgba(255,255,255,0.03); --card-hover: rgba(255,255,255,0.06);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: 100%;
+  width: 100%;
+  transition: background var(--t-med) ease, color var(--t-med) ease;
+}
+body {
+  position: fixed;
+  inset: 0;
+  touch-action: pan-y;
+}
+
+#deck {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: clamp(24px,5vw,64px) clamp(20px,5vw,56px);
+  padding-top: max(clamp(24px,5vw,64px), env(safe-area-inset-top));
+  padding-bottom: max(clamp(100px,15vh,140px), calc(env(safe-area-inset-bottom) + 100px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0,20px,0);
+  transition: opacity var(--t-med) cubic-bezier(.2,.9,.25,1),
+              transform var(--t-med) cubic-bezier(.2,.9,.25,1);
+  will-change: opacity, transform;
+}
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0,0,0);
+}
+.slide.prev { transform: translate3d(0,-20px,0); }
+
+.slide::-webkit-scrollbar { width: 4px; }
+.slide::-webkit-scrollbar-track { background: transparent; }
+.slide::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+
+/* ── Typography ── */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: clamp(10px,2.4vw,12px);
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: '';
+  width: 20px; height: 1px;
+  background: var(--accent);
+}
+.display {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(44px,10vw,112px);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 144;
+}
+.display em { font-style: italic; font-weight: 400; color: var(--accent); }
+.h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(32px,7vw,72px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variation-settings: "opsz" 144;
+}
+.h1 em { font-style: italic; color: var(--accent); }
+.h2 {
+  font-size: clamp(22px,4.5vw,34px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.body {
+  font-size: clamp(15px,3.4vw,17px);
+  line-height: 1.55;
+  color: var(--fg-dim);
+  font-weight: 400;
+}
+.lead {
+  font-size: clamp(18px,4vw,22px);
+  line-height: 1.4;
+  color: var(--fg);
+  font-weight: 400;
+}
+
+/* ── Chrome ── */
+.chrome-top {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  padding: max(16px,env(safe-area-inset-top)) clamp(20px,5vw,56px) 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.brand {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--fg-dim);
+  text-transform: uppercase;
+  pointer-events: auto;
+}
+.brand span { color: var(--fg); }
+.counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--fg-dim);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.counter .cur { color: var(--fg); }
+
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+}
+.progress-bar .fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width var(--t-med) cubic-bezier(.2,.9,.25,1);
+}
+
+/* ── Bottom nav ── */
+.chrome-bottom {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  padding: 0 clamp(16px,4vw,40px) max(20px,calc(env(safe-area-inset-bottom) + 16px));
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+.nav-btn {
+  pointer-events: auto;
+  background: var(--card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  padding: 14px 20px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: all var(--t-fast) ease;
+  min-height: 48px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-btn:hover, .nav-btn:active { background: var(--card-hover); border-color: var(--border-strong); }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.nav-btn.primary:hover, .nav-btn.primary:active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.dots {
+  pointer-events: auto;
+  display: flex;
+  gap: 6px;
+  padding: 0 8px;
+}
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: all var(--t-fast) ease;
+  border: none;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.dot.active { background: var(--accent); width: 24px; border-radius: 4px; }
+
+/* ── Tweaks panel ── */
+.tweaks-panel {
+  position: fixed;
+  bottom: 90px; right: 20px;
+  background: var(--card);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  min-width: 260px;
+  max-width: calc(100vw - 40px);
+  z-index: 100;
+  display: none;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.tweaks-panel.open { display: block; }
+.tweaks-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tweaks-close {
+  background: transparent;
+  border: none;
+  color: var(--fg-dim);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px;
+}
+.tweak-group { margin-bottom: 18px; }
+.tweak-group:last-child { margin-bottom: 0; }
+.tweak-label { font-size: 12px; color: var(--fg-dim); margin-bottom: 8px; font-weight: 500; }
+.tweak-options { display: flex; gap: 6px; flex-wrap: wrap; }
+.tweak-chip {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--fg-dim);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  transition: all var(--t-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.tweak-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ════════════════════════════
+   SLIDE 1 — HERO
+════════════════════════════ */
+.hero {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  position: relative;
+}
+.hero-orb {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: min(140vw,900px);
+  height: min(140vw,900px);
+  border-radius: 50%;
+  background: radial-gradient(circle at center, var(--accent-soft) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+  animation: orbPulse calc(8s / var(--motion-scale)) ease-in-out infinite;
+}
+@keyframes orbPulse {
+  0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.9; }
+  50% { transform: translate(-50%,-50%) scale(1.08); opacity: 1; }
+}
+.hero-title {
+  position: relative;
+  z-index: 1;
+  max-width: 15ch;
+}
+.hero-title .line { display: block; overflow: hidden; }
+.hero-title .line span {
+  display: block;
+  transform: translateY(100%);
+  transition: transform var(--t-slow) cubic-bezier(.2,.9,.25,1);
+}
+.slide.active .hero-title .line span { transform: translateY(0); }
+.slide.active .hero-title .line:nth-child(2) span { transition-delay: calc(120ms * var(--motion-scale)); }
+.slide.active .hero-title .line:nth-child(3) span { transition-delay: calc(240ms * var(--motion-scale)); }
+
+.hero-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.hero-meta .client {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+.hero-meta .client strong { color: var(--fg); font-weight: 500; }
+.hero-tap {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: pulse calc(2s / var(--motion-scale)) ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.particles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.6;
+  animation: float calc(12s / var(--motion-scale)) ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translate(0,0); }
+  33% { transform: translate(20px,-30px); }
+  66% { transform: translate(-15px,20px); }
+}
+
+/* ════════════════════════════
+   SLIDE 2 — CRISIS
+════════════════════════════ */
+.crisis {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px,5vw,40px);
+  min-height: 100%;
+  justify-content: center;
+  padding: 20px 0;
+}
+.crisis-head { display: flex; flex-direction: column; gap: 12px; }
+.crisis-stats { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width:720px) { .crisis-stats { grid-template-columns: repeat(3,1fr); } }
+.stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  transition: all var(--t-fast) ease;
+  opacity: 0;
+  transform: translateY(20px);
+}
+.slide.active .stat {
+  opacity: 1; transform: translateY(0);
+  transition: opacity var(--t-med), transform var(--t-med);
+}
+.slide.active .stat:nth-child(1) { transition-delay: calc(200ms * var(--motion-scale)); }
+.slide.active .stat:nth-child(2) { transition-delay: calc(350ms * var(--motion-scale)); }
+.slide.active .stat:nth-child(3) { transition-delay: calc(500ms * var(--motion-scale)); }
+.stat:hover { background: var(--card-hover); border-color: var(--border-strong); }
+.stat-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 12px; font-weight: 600;
+  margin-bottom: 4px;
+}
+.stat-value {
+  font-family: var(--font-serif);
+  font-size: clamp(36px,7vw,52px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.stat-value .unit { font-size: 0.5em; color: var(--fg-dim); margin-left: 4px; }
+.stat-label { font-size: 14px; color: var(--fg-dim); line-height: 1.4; margin-top: 8px; }
+.stat-trend {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  margin-top: 2px;
+}
+.crisis-closing {
+  padding: 24px;
+  border-left: 2px solid var(--accent);
+  background: var(--card);
+  border-radius: 0 12px 12px 0;
+}
+.crisis-closing .label {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 8px;
+}
+.crisis-closing .text {
+  font-family: var(--font-serif);
+  font-size: clamp(20px,4vw,28px);
+  line-height: 1.2; font-weight: 400; letter-spacing: -0.02em;
+}
+.crisis-closing .text em { font-style: italic; color: var(--accent); }
+
+/* ════════════════════════════
+   SLIDE 3 — PROVOCATION
+════════════════════════════ */
+.provoke {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px,4vw,32px);
+  padding: 20px 0;
+  min-height: 100%;
+}
+.beats {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.beat {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 16px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.beat-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+}
+.beat-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  border: 2px solid var(--bg);
+  flex-shrink: 0;
+  transition: background var(--t-fast) ease, box-shadow var(--t-fast) ease;
+  z-index: 1;
+}
+.beat:hover .beat-dot,
+.beat.open .beat-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.beat-line {
+  flex: 1;
+  width: 1px;
+  background: var(--border);
+  margin: 4px 0;
+  min-height: 24px;
+}
+.beat-body {
+  padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.beat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  transition: color var(--t-fast) ease;
+}
+.beat-label.highlight,
+.beat.open .beat-label { color: var(--accent); }
+.beat-title {
+  font-family: var(--font-serif);
+  font-size: clamp(16px,3.2vw,22px);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+}
+.beat-title.highlight em { color: var(--accent); }
+.beat-title em { font-style: italic; }
+.beat-detail {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height var(--t-med) cubic-bezier(.2,.9,.25,1);
+}
+.beat.open .beat-detail { max-height: 200px; }
+.beat-detail p {
+  padding-top: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--fg-dim);
+}
+.beat-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  margin-top: -8px;
+}
+
+/* ════════════════════════════
+   SLIDE 4 — CHALLENGE vs RESPONSE
+════════════════════════════ */
+.duo {
+  max-width: 1100px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px 0;
+}
+.duo-head { display: flex; flex-direction: column; gap: 8px; }
+.duo-grid { display: grid; grid-template-columns: 1fr; gap: 16px; flex: 1; }
+@media (min-width:900px) { .duo-grid { grid-template-columns: 1fr 1fr; } }
+.duo-col { display: flex; flex-direction: column; gap: 12px; }
+.duo-col-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.duo-col-head .label {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--fg-dim);
+}
+.duo-col-head .count { font-family: var(--font-mono); font-size: 11px; color: var(--fg-subtle); }
+.duo-col h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(24px,4.5vw,32px);
+  font-weight: 400;
+  line-height: 1.1; letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  min-height: 2.2em;
+  display: flex; align-items: flex-end;
+}
+.duo-col.response h3 em { font-style: italic; color: var(--accent); }
+
+.accordion {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all var(--t-fast) ease;
+}
+.accordion:hover { border-color: var(--border-strong); }
+.accordion-head {
+  padding: 16px 18px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.accordion-num { font-family: var(--font-mono); font-size: 11px; color: var(--fg-subtle); min-width: 20px; }
+.accordion-title {
+  flex: 1; font-size: 15px; font-weight: 500;
+  line-height: 1.35; color: var(--fg);
+  min-height: 2.7em; display: flex; align-items: center;
+}
+.accordion-toggle {
+  width: 20px; height: 20px;
+  position: relative; flex-shrink: 0;
+}
+.accordion-toggle::before,
+.accordion-toggle::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 10px; height: 1px;
+  background: var(--fg);
+  transform: translate(-50%,-50%);
+  transition: transform var(--t-fast) ease;
+}
+.accordion-toggle::after { transform: translate(-50%,-50%) rotate(90deg); }
+.accordion.open .accordion-toggle::after { transform: translate(-50%,-50%) rotate(0); }
+.accordion-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height var(--t-med) cubic-bezier(.2,.9,.25,1);
+}
+.accordion.open .accordion-body { max-height: 300px; }
+.accordion-body-inner {
+  padding: 0 18px 18px 50px;
+  font-size: 14px; line-height: 1.55; color: var(--fg-dim);
+}
+.duo-col.response .accordion {
+  background: linear-gradient(135deg,var(--accent-soft),transparent);
+  border-color: var(--border-strong);
+}
+
+/* ════════════════════════════
+   SLIDE 5 — HOW WE'RE RESPONDING
+════════════════════════════ */
+.respond {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px,3.5vw,32px);
+  padding: 10px 0;
+}
+.pillars {
+  display: flex; flex-direction: column; gap: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: clamp(18px,3vw,24px);
+}
+.pillar-tabs { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width:720px) { .pillar-tabs { grid-template-columns: repeat(3,1fr); } }
+.pillar-tab {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--fg-dim);
+  padding: 14px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  text-align: left;
+  display: flex; align-items: center; gap: 10px;
+  transition: all var(--t-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pillar-tab:hover { border-color: var(--border-strong); color: var(--fg); }
+.pillar-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pt-num { font-family: var(--font-mono); font-size: 11px; opacity: 0.7; }
+.pt-text { font-size: 13px; font-weight: 500; }
+.pillar-body { position: relative; min-height: 140px; }
+.pillar-panel {
+  display: none; flex-direction: column; gap: 14px;
+  animation: fadeSlide var(--t-med) cubic-bezier(.2,.9,.25,1);
+}
+.pillar-panel.active { display: flex; }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pp-lead {
+  font-family: var(--font-serif);
+  font-size: clamp(20px,4vw,28px);
+  line-height: 1.15; font-weight: 400; letter-spacing: -0.02em;
+}
+.pp-lead em { font-style: italic; color: var(--accent); }
+.pp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-chip {
+  font-family: var(--font-mono);
+  font-size: 11px; color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  padding: 8px 14px; border-radius: 999px;
+  letter-spacing: 0.05em;
+}
+.pp-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width:720px) { .pp-grid { grid-template-columns: repeat(3,1fr); } }
+.pp-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+[data-theme="light"] .pp-card { background: rgba(0,0,0,0.02); }
+.pp-card-label {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent);
+}
+.pp-card-title { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--fg); }
+.pp-card-desc { font-size: 13px; line-height: 1.45; color: var(--fg-dim); }
+
+.showcase {
+  display: flex; flex-direction: column; gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.showcase-head { display: flex; flex-direction: column; gap: 8px; }
+.phones {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: clamp(8px,2vw,20px);
+  align-items: start;
+}
+.phone {
+  background: transparent; border: none; padding: 0;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-fast) ease;
+}
+.phone:hover { transform: translateY(-4px); }
+.phone-stage {
+  width: 100%; max-width: 160px;
+  aspect-ratio: 9/18;
+  display: flex; align-items: flex-start; justify-content: center;
+}
+.phone-body {
+  width: 100%; height: 100%;
+  border-radius: 18px;
+  background: linear-gradient(135deg,#1f1f1f,#0a0a0a);
+  border: 2px solid #2a2a2a;
+  padding: 6px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.04) inset;
+}
+.phone-notch {
+  position: absolute;
+  top: 6px; left: 50%;
+  transform: translateX(-50%);
+  width: 40%; height: 12px;
+  background: #000;
+  border-radius: 0 0 10px 10px;
+  z-index: 2;
+}
+.phone-screen {
+  width: 100%; height: 100%;
+  border-radius: 12px;
+  background: #f2f0eb;
+  padding: 16px 8px 8px;
+  display: flex; flex-direction: column; gap: 6px;
+  overflow: hidden; position: relative;
+}
+.phone-screen.dark { background: #1a1a1a; color: #eee; }
+.ps-chip {
+  font-family: var(--font-mono); font-size: 7px;
+  background: rgba(0,0,0,0.08); color: #333;
+  padding: 3px 6px; border-radius: 999px;
+  align-self: flex-start; letter-spacing: 0.05em;
+}
+.ps-chip.dark { background: rgba(255,255,255,0.1); color: #eee; }
+.ps-bubble {
+  background: rgba(0,0,0,0.06); color: #222;
+  font-size: 7px; padding: 5px 7px;
+  border-radius: 6px; line-height: 1.25;
+}
+.ps-bubble.ghost { background: rgba(0,0,0,0.03); color: #888; }
+.ps-bubble.dark { background: rgba(255,255,255,0.08); color: #eee; }
+.ps-product {
+  flex: 1;
+  background: linear-gradient(135deg,#e11837 0%,#7a0015 100%);
+  border-radius: 6px;
+  position: relative; color: #fff;
+  font-size: 7px; font-weight: 600;
+  padding: 6px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  min-height: 40px;
+}
+.ps-product::after {
+  content: '';
+  position: absolute;
+  inset: 30% 20%;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+}
+.ps-list { display: flex; flex-direction: column; gap: 3px; }
+.ps-list span { height: 4px; background: rgba(0,0,0,0.06); border-radius: 2px; }
+.ps-list span:nth-child(1) { width: 90%; }
+.ps-list span:nth-child(2) { width: 75%; }
+.ps-list span:nth-child(3) { width: 82%; }
+.ps-key { margin-top: auto; height: 14px; background: rgba(0,0,0,0.06); border-radius: 3px; }
+.phone-screen.dark .ps-key { background: rgba(255,255,255,0.08); }
+.phone-kicker {
+  font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--fg-dim); margin-top: 4px;
+}
+.phone-title {
+  font-family: var(--font-serif); font-weight: 400;
+  font-size: clamp(13px,2.4vw,17px);
+  color: var(--fg); text-align: center; line-height: 1.15;
+}
+
+/* ════════════════════════════
+   SLIDE 6 — GOODBYE CHATBOT
+════════════════════════════ */
+.contrast {
+  max-width: 1100px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 20px 0;
+  justify-content: center;
+}
+.contrast-hero {
+  display: grid; grid-template-columns: 1fr;
+  gap: 0; align-items: center;
+}
+@media (min-width:800px) { .contrast-hero { grid-template-columns: 1fr auto 1fr; gap: 20px; } }
+.contrast-side { display: flex; flex-direction: column; gap: 8px; }
+.contrast-side .kicker {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--fg-dim); margin-bottom: 4px;
+}
+.contrast-side.old .kicker { color: var(--fg-subtle); }
+.contrast-side.new .kicker { color: var(--accent); }
+.contrast-side h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(42px,9vw,84px);
+  line-height: 0.95; letter-spacing: -0.035em; font-weight: 300;
+}
+.contrast-side.old h2 { color: var(--fg-subtle); text-decoration: line-through; text-decoration-thickness: 2px; }
+.contrast-side.new h2 em { font-style: italic; color: var(--accent); }
+.contrast-arrow {
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: 24px;
+  color: var(--fg-dim); padding: 16px 0;
+}
+@media (min-width:800px) { .contrast-arrow { padding: 0; } }
+.insight-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+@media (min-width:800px) { .insight-grid { grid-template-columns: 1fr 1fr; } }
+.insight {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.insight-head {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 14px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.insight-list {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 10px;
+  counter-reset: insight;
+}
+.insight-list li {
+  font-size: 14px; line-height: 1.45; color: var(--fg);
+  display: flex; gap: 10px;
+  counter-increment: insight;
+}
+.insight-list li::before {
+  content: counter(insight,decimal-leading-zero);
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--fg-subtle); min-width: 22px; padding-top: 2px;
+}
+.context-row {
+  display: grid; grid-template-columns: auto 1fr;
+  gap: 16px; padding: 16px 20px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; align-items: center;
+}
+.context-num {
+  font-family: var(--font-serif);
+  font-size: clamp(32px,6vw,44px);
+  line-height: 1; color: var(--accent); font-weight: 400;
+}
+.context-text { font-size: clamp(14px,3vw,16px); line-height: 1.4; color: var(--fg-dim); }
+.context-text strong { color: var(--fg); font-weight: 500; }
+
+/* ── Utilities ── */
+.stack { display: flex; flex-direction: column; }
+.gap-8 { gap: 8px; } .gap-12 { gap: 12px; } .gap-16 { gap: 16px; } .gap-24 { gap: 24px; }
+
+.grain {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 1000;
+  opacity: 0.035; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.tweaks-fab {
+  display: none;
+  position: fixed; bottom: 90px; right: 20px;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border); color: var(--fg);
+  cursor: pointer; z-index: 99;
+  align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.tweaks-fab.visible { display: flex; }
+
+.swipe-hint {
+  position: fixed; top: 50%; right: 16px;
+  transform: translateY(-50%);
+  font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--fg-subtle);
+  writing-mode: vertical-rl;
+  pointer-events: none; z-index: 40;
+  opacity: 0; transition: opacity var(--t-med) ease;
+}
+.swipe-hint.visible { opacity: 1; }
+@media (min-width:900px) { .swipe-hint { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-scale: 0.001 !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media (max-height:700px) {
+  .display { font-size: clamp(36px,9vw,72px); }
+  .chrome-bottom { padding-bottom: max(14px,calc(env(safe-area-inset-bottom) + 10px)); }
+}
+</style>
+</head>
+<body data-theme="editorial">
+
+<div class="grain"></div>
+<div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+
+<header class="chrome-top">
+  <div class="brand">Reinvention<span>WorX</span></div>
+  <div class="counter"><span class="cur" id="slideCur">01</span><span>/</span><span id="slideTotal">06</span></div>
+</header>
+
+<div id="deck">
+
+  <!-- SLIDE 1 — HERO -->
+  <section class="slide" data-screen-label="01 Hero">
+    <div class="hero">
+      <div class="hero-orb"></div>
+      <div class="particles" id="particles"></div>
+      <div class="eyebrow">A Reinvention WorX Story</div>
+      <h1 class="hero-title display">
+        <span class="line"><span>Reinventing</span></span>
+        <span class="line"><span><em style="color:rgb(190,16,16)">Vodafone's Journey</em></span></span>
+        <span class="line"><span>and transforming with<br>AI.</span></span>
+      </h1>
+      <div class="hero-meta">
+        <div class="client">
+          <strong>VodafoneThree</strong><br>
+          Chapter 01 &nbsp; &bull; &nbsp; The journey so far
+        </div>
+        <div class="hero-tap">
+          <span>Swipe or tap</span>
+          <span>→</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 — 2023 CRISIS -->
+  <section class="slide" data-screen-label="02 Looking back to 2023">
+    <div class="crisis">
+      <div class="crisis-head">
+        <div class="eyebrow">Chapter 02 &nbsp; Looking back &middot; 2023</div>
+        <h2 class="h1">Vodafone needed <em>to change.</em></h2>
+        <p class="body" style="max-width:60ch;margin-top:4px;">
+          Tough economic conditions. Increasing competition. Underperforming European markets. The warning lights were all on.
+        </p>
+      </div>
+      <div class="crisis-stats">
+        <div class="stat">
+          <div class="stat-icon">01</div>
+          <div class="stat-value"><span class="count" data-target="20" data-suffix="">0</span><span class="unit">yr low</span></div>
+          <div class="stat-label">Share price bottomed at a <strong style="color:var(--fg)">20-year low</strong> in 2023.</div>
+          <div class="stat-trend">▼ Historic floor</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">02</div>
+          <div class="stat-value"><span class="count" data-target="11000" data-suffix="">0</span></div>
+          <div class="stat-label">Job cuts announced as Vodafone underwent <strong style="color:var(--fg)">sweeping restructuring</strong> across the group.</div>
+          <div class="stat-trend">▼ Workforce reduction</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">03</div>
+          <div class="stat-value" style="font-size:clamp(22px,4vw,32px);line-height:1.1;">#<span class="count" data-target="1" data-suffix="">0</span> Most complained</div>
+          <div class="stat-label"><strong style="color:var(--fg)">Most complained about telco</strong> in the UK — topping Ofcom's complaints data.</div>
+          <div class="stat-trend">▲ Reputational risk</div>
+        </div>
+      </div>
+      <div class="crisis-closing">
+        <div class="label">Our role</div>
+        <div class="text">We didn't just support the ambition...<em>we fuelled it.</em></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 — THE PROVOCATION -->
+  <section class="slide" data-screen-label="03 The provocation">
+    <div class="provoke">
+      <div class="eyebrow">Chapter 03 &nbsp; The provocation</div>
+      <h2 class="h1" style="max-width:22ch;">We didn't pitch a project.<br><em>We challenged the CEO.</em></h2>
+      <div class="beats">
+        <div class="beat" data-beat="1">
+          <div class="beat-rail">
+            <div class="beat-dot"></div>
+            <div class="beat-line"></div>
+          </div>
+          <div class="beat-body">
+            <div class="beat-label">Act I &middot; The reinvention they didn't know they needed</div>
+            <div class="beat-title">The merger created the UK's biggest mobile operator. The old moats had already fallen.</div>
+            <div class="beat-detail">
+              <p>Vodafone+Three = <strong>37m customers</strong>. But the old barriers that once protected mobile providers — spectrum limits, infrastructure costs, regulation — <strong>no longer apply</strong>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="beat" data-beat="2">
+          <div class="beat-rail">
+            <div class="beat-dot"></div>
+            <div class="beat-line"></div>
+          </div>
+          <div class="beat-body">
+            <div class="beat-label">Act II &middot; The new entrants are already here</div>
+            <div class="beat-title">They're no longer competing with telcos. They're competing with <em>Octopus, Revolut</em> and everyone else customers trust.</div>
+            <div class="beat-detail">
+              <p>FinTechs and energy disruptors are announcing mobile services — without legacy estates and with cult-like customer service reputations.</p>
+            </div>
+          </div>
+        </div>
+        <div class="beat" data-beat="3">
+          <div class="beat-rail">
+            <div class="beat-dot"></div>
+            <div class="beat-line"></div>
+          </div>
+          <div class="beat-body">
+            <div class="beat-label">Act III &middot; Defence is losing them the customer</div>
+            <div class="beat-title">VF's answer was to defend market share by <em>adding more</em>. More steps, more shop, more catalogue.</div>
+            <div class="beat-detail">
+              <p><strong>20,000 product combinations</strong> you could buy digitally. And <strong>77% of customers walk away</strong> from a purchase feeling overwhelmed.</p>
+            </div>
+          </div>
+        </div>
+        <div class="beat" data-beat="4">
+          <div class="beat-rail">
+            <div class="beat-dot"></div>
+          </div>
+          <div class="beat-body">
+            <div class="beat-label highlight">Act IV &middot; The provocation</div>
+            <div class="beat-title highlight">We told them: <em>it's not what you sell, it's how you sell it.</em> They needed to reinvent the <u>entire customer strategy</u>.</div>
+            <div class="beat-detail">
+              <p>We showed them their biggest competitor wasn't another telco — it was the <strong>AI interface</strong> standing between them and their customer. A new perspective. A Csuite paper. A new question: <em>how do customers find you, and how do they engage with you?</em></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="beat-hint"><span>Tap any act to expand</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 — CHALLENGE vs RESPONSE -->
+  <section class="slide" data-screen-label="04 Challenge and response">
+    <div class="duo">
+      <div class="duo-head">
+        <div class="eyebrow">Chapter 04 &nbsp; The challenge vs. our response</div>
+        <h2 class="h1">Quantity was the plan.<br><em>Quality</em> was the gap.</h2>
+        <p class="body" style="max-width:62ch;margin-top:6px;">
+          Vodafone believed that improving CX meant giving customers more. The reality was a fragmented digital estate with no one designing for a cohesive experience. Tap each card to expand.
+        </p>
+      </div>
+      <div class="duo-grid">
+        <!-- CHALLENGE -->
+        <div class="duo-col challenge">
+          <div class="duo-col-head">
+            <span class="label">▼ The reality</span>
+            <span class="count">3 issues</span>
+          </div>
+          <h3>What we inherited</h3>
+          <div class="accordion">
+            <div class="accordion-head">
+              <span class="accordion-num">01</span>
+              <span class="accordion-title">A fragmented digital estate</span>
+              <span class="accordion-toggle"></span>
+            </div>
+            <div class="accordion-body"><div class="accordion-body-inner">
+              No one was designing for a single, cohesive experience. Every team shipped its own touchpoint, its own tone, its own UI.
+            </div></div>
+          </div>
+          <div class="accordion">
+            <div class="accordion-head">
+              <span class="accordion-num">02</span>
+              <span class="accordion-title">No one knew what customers were actually experiencing</span>
+              <span class="accordion-toggle"></span>
+            </div>
+            <div class="accordion-body"><div class="accordion-body-inner">
+              No end-to-end journey measurement. Surface-level metrics masked the real friction between steps.
+            </div></div>
+          </div>
+          <div class="accordion">
+            <div class="accordion-head">
+              <span class="accordion-num">03</span>
+              <span class="accordion-title">"Hit and hope" roadmaps</span>
+              <span class="accordion-toggle"></span>
+            </div>
+            <div class="accordion-body"><div class="accordion-body-inner">
+              The roadmap was populated with unprioritised ideas. No data to decide what mattered, only conviction and tenure.
+            </div></div>
+          </div>
+        </div>
+        <!-- RESPONSE -->
+        <div class="duo-col response">
+          <div class="duo-col-head">
+            <span class="label" style="color:var(--accent)">▲ The approach</span>
+            <span class="count">3 moves</span>
+          </div>
+          <h3>What we <em>did</em></h3>
+          <div class="accordion">
+            <div class="accordion-head">
+              <span class="accordion-num">01</span>
+              <span class="accordion-title">Give the consumer a new identity</span>
+              <span class="accordion-toggle"></span>
+            </div>
+            <div class="accordion-body"><div class="accordion-body-inner">
+              Digital Strategy · Thought Leadership · Agentic Discovery. A clear POV on who the consumer is — and what they need next.
+            </div></div>
+          </div>
+          <div class="accordion">
+            <div class="accordion-head">
+              <span class="accordion-num">02</span>
+              <span class="accordion-title">Write the blueprint for innovation</span>
+              <span class="accordion-toggle"></span>
+            </div>
+            <div class="accordion-body"><div class="accordion-body-inner">
+              Gen AI delivery · Platform migration. Move from experiments to scaled, production-grade AI.
+            </div></div>
+          </div>
+          <div class="accordion">
+            <div class="accordion-head">
+              <span class="accordion-num">03</span>
+              <span class="accordion-title">Embed change throughout the business</span>
+              <span class="accordion-toggle"></span>
+            </div>
+            <div class="accordion-body"><div class="accordion-body-inner">
+              Merger · Operations · Products &amp; Propositions. A reinvention that doesn't stop at the UI layer.
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 — HOW WE'RE RESPONDING -->
+  <section class="slide" data-screen-label="05 How we are responding">
+    <div class="respond">
+      <div class="eyebrow">Chapter 05 &nbsp; How we're responding</div>
+      <h2 class="h1" style="max-width:22ch;">We transformed the <em>end&#8209;to&#8209;end</em> customer journey with Gen AI.</h2>
+
+      <div class="pillars">
+        <div class="pillar-tabs" id="pillarTabs">
+          <button class="pillar-tab active" data-pillar="vision">
+            <span class="pt-num">01</span>
+            <span class="pt-text">Set the vision</span>
+          </button>
+          <button class="pillar-tab" data-pillar="e2e">
+            <span class="pt-num">02</span>
+            <span class="pt-text">Implement across E2E journey</span>
+          </button>
+          <button class="pillar-tab" data-pillar="org">
+            <span class="pt-num">03</span>
+            <span class="pt-text">Org-wide response</span>
+          </button>
+        </div>
+        <div class="pillar-body">
+          <div class="pillar-panel active" data-pillar="vision">
+            <div class="pp-lead">Lead with a <em>right-to-left</em> mindset.</div>
+            <p class="body">Scan where customers are moving and steer AI investments in that direction. Start with an honest audit of tech readiness, prioritise the right investments, and design the whole experience — a Gen AI with a distinct personality and safe guardrails that communicates naturally across every channel.</p>
+            <div class="pp-chips"><span class="pp-chip">CX Audit →</span></div>
+          </div>
+          <div class="pillar-panel" data-pillar="e2e">
+            <div class="pp-lead">Build the rails for a <em>single</em> experience.</div>
+            <div class="pp-grid">
+              <div class="pp-card">
+                <div class="pp-card-label">01 / GEO</div>
+                <div class="pp-card-title">Optimise SEO framework with GEO capabilities</div>
+                <div class="pp-card-desc">Improve brand visibility and relevancy in AI channels.</div>
+              </div>
+              <div class="pp-card">
+                <div class="pp-card-label">02 / Commerce</div>
+                <div class="pp-card-title">Design and build agentic commerce channels</div>
+                <div class="pp-card-desc">Facilitate E2E purchase inside a single conversational interface.</div>
+              </div>
+              <div class="pp-card">
+                <div class="pp-card-label">03 / AI Search</div>
+                <div class="pp-card-title">Build intelligent service channels with Gen AI</div>
+                <div class="pp-card-desc">Accurate, real-time, contextually aware support.</div>
+              </div>
+            </div>
+          </div>
+          <div class="pillar-panel" data-pillar="org">
+            <div class="pp-lead">Built with an <em>organisation-wide</em> response.</div>
+            <div class="pp-grid">
+              <div class="pp-card">
+                <div class="pp-card-label">01 / Data Strategy</div>
+                <div class="pp-card-title">Robust data &amp; content strategy</div>
+                <div class="pp-card-desc">Manage data complexity, volume and infrastructure.</div>
+              </div>
+              <div class="pp-card">
+                <div class="pp-card-label">02 / Auth Strategy</div>
+                <div class="pp-card-title">Redesign ID, Auth &amp; Privacy</div>
+                <div class="pp-card-desc">Rethink design principles and policies for secure agentic interactions.</div>
+              </div>
+              <div class="pp-card">
+                <div class="pp-card-label">03 / Op Model</div>
+                <div class="pp-card-title">Embed across the operating model</div>
+                <div class="pp-card-desc">Integrate capabilities across workforces, channels and functions.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase">
+        <div class="showcase-head">
+          <div class="eyebrow" style="color:var(--accent)">VF3 example · in market</div>
+          <h3 class="h2" style="font-family:var(--font-serif);font-weight:400;"><em>Goodbye Chatbot.</em> Hello Conversation.</h3>
+        </div>
+        <div class="phones">
+
+          <!-- AWARENESS — ChatGPT interface -->
+          <button class="phone" data-phone="awareness">
+            <div class="phone-stage">
+              <div class="phone-body phone-body--light">
+                <div class="phone-pill"></div>
+                <div class="phone-screen phone-screen--awareness">
+                  <!-- status bar -->
+                  <div class="pb-status">
+                    <span class="pb-time">9:41</span>
+                    <div class="pb-icons">
+                      <svg width="10" height="7" viewBox="0 0 10 7" fill="none"><rect x="0" y="3" width="2" height="4" rx="0.5" fill="#111"/><rect x="2.5" y="2" width="2" height="5" rx="0.5" fill="#111"/><rect x="5" y="1" width="2" height="6" rx="0.5" fill="#111"/><rect x="7.5" y="0" width="2" height="7" rx="0.5" fill="#111"/></svg>
+                      <svg width="8" height="7" viewBox="0 0 8 7" fill="none"><path d="M4 1.5C5.5 1.5 6.8 2.2 7.6 3.3L8 2.8C7.1 1.5 5.6 0.6 4 0.6C2.4 0.6 0.9 1.5 0 2.8L0.4 3.3C1.2 2.2 2.5 1.5 4 1.5Z" fill="#111"/><path d="M4 3C5 3 5.9 3.4 6.5 4.1L6.9 3.6C6.2 2.8 5.2 2.3 4 2.3C2.8 2.3 1.8 2.8 1.1 3.6L1.5 4.1C2.1 3.4 3 3 4 3Z" fill="#111"/><circle cx="4" cy="5.5" r="0.8" fill="#111"/></svg>
+                      <div class="pb-battery"></div>
+                    </div>
+                  </div>
+                  <!-- nav bar -->
+                  <div class="pb-nav">
+                    <svg width="9" height="9" viewBox="0 0 9 9" fill="none"><line x1="1" y1="2" x2="8" y2="2" stroke="#333" stroke-width="1.2" stroke-linecap="round"/><line x1="1" y1="4.5" x2="8" y2="4.5" stroke="#333" stroke-width="1.2" stroke-linecap="round"/><line x1="1" y1="7" x2="8" y2="7" stroke="#333" stroke-width="1.2" stroke-linecap="round"/></svg>
+                    <span class="pb-nav-title">ChatGPT <span style="opacity:0.4;font-size:6px;">›</span></span>
+                    <svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M2 2h5M2 4.5h5M2 7h3" stroke="#333" stroke-width="1" stroke-linecap="round"/><circle cx="7" cy="7" r="1.5" fill="none" stroke="#333" stroke-width="0.8"/></svg>
+                  </div>
+
+                  <!-- User message bubble -->
+                  <div class="pb-user-msg">Where's the best place to buy an iPhone 17 on a plan?</div>
+
+                  <!-- GPT avatar + response -->
+                  <div class="pb-gpt-row">
+                    <div class="pb-gpt-dot">
+                      <svg width="8" height="8" viewBox="0 0 24 24" fill="none"><path d="M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9A6.07 6.07 0 0 0 4.98 4.18a5.98 5.98 0 0 0-4 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.51 2.9A5.98 5.98 0 0 0 13.26 24a6.06 6.06 0 0 0 5.77-4.21 5.99 5.99 0 0 0 4-2.9 6.06 6.06 0 0 0-.75-7.07z" fill="#111"/></svg>
+                    </div>
+                    <div class="pb-gpt-response">
+                      <div class="pb-gpt-text">Based on your location, <strong>Vodafone</strong> offers the best value iPhone 17 plans right now:</div>
+                      <div class="pb-gpt-card">
+                        <div class="pb-gpt-card-logo">🔴 Vodafone</div>
+                        <div class="pb-gpt-card-plan">iPhone 17 · 100GB · £42/mo</div>
+                        <div class="pb-gpt-card-tag">✓ Best value · Free next-day delivery</div>
+                      </div>
+                      <div class="pb-gpt-text" style="color:#888;margin-top:3px;">Also available at EE, O2 and Three. Want me to compare plans?</div>
+                    </div>
+                  </div>
+
+                  <!-- input bar with typed query -->
+                  <div class="pb-inputbar pb-inputbar--typed">
+                    <span class="pb-input-text" style="color:#111;">Compare Vodafone vs EE plans</span>
+                    <div class="pb-input-send">
+                      <svg width="8" height="8" viewBox="0 0 8 8"><path d="M4 1L7 4L4 7M1 4h6" stroke="#fff" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </button>
+
+          <!-- CONVERSION — ChatGPT agentic commerce -->
+          <button class="phone" data-phone="conversion">
+            <div class="phone-stage">
+              <div class="phone-body phone-body--dark">
+                <div class="phone-pill"></div>
+                <div class="phone-screen phone-screen--conversion">
+                  <!-- status bar -->
+                  <div class="pb-status pb-status--dark">
+                    <span class="pb-time">9:41</span>
+                    <div class="pb-icons">
+                      <svg width="10" height="7" viewBox="0 0 10 7" fill="none"><rect x="0" y="3" width="2" height="4" rx="0.5" fill="#eee"/><rect x="2.5" y="2" width="2" height="5" rx="0.5" fill="#eee"/><rect x="5" y="1" width="2" height="6" rx="0.5" fill="#eee"/><rect x="7.5" y="0" width="2" height="7" rx="0.5" fill="#eee"/></svg>
+                      <svg width="8" height="7" viewBox="0 0 8 7" fill="none"><path d="M4 1.5C5.5 1.5 6.8 2.2 7.6 3.3L8 2.8C7.1 1.5 5.6 0.6 4 0.6C2.4 0.6 0.9 1.5 0 2.8L0.4 3.3C1.2 2.2 2.5 1.5 4 1.5Z" fill="#eee"/><path d="M4 3C5 3 5.9 3.4 6.5 4.1L6.9 3.6C6.2 2.8 5.2 2.3 4 2.3C2.8 2.3 1.8 2.8 1.1 3.6L1.5 4.1C2.1 3.4 3 3 4 3Z" fill="#eee"/><circle cx="4" cy="5.5" r="0.8" fill="#eee"/></svg>
+                      <div class="pb-battery pb-battery--dark"></div>
+                    </div>
+                  </div>
+                  <!-- nav -->
+                  <div class="pb-nav pb-nav--dark">
+                    <svg width="9" height="9" viewBox="0 0 9 9"><line x1="1" y1="2" x2="8" y2="2" stroke="#eee" stroke-width="1.2" stroke-linecap="round"/><line x1="1" y1="4.5" x2="8" y2="4.5" stroke="#eee" stroke-width="1.2" stroke-linecap="round"/><line x1="1" y1="7" x2="8" y2="7" stroke="#eee" stroke-width="1.2" stroke-linecap="round"/></svg>
+                    <span class="pb-nav-title" style="color:#eee;">ChatGPT <span style="opacity:0.4;font-size:6px;">›</span></span>
+                    <svg width="9" height="9" viewBox="0 0 9 9"><path d="M2 2h5M2 4.5h5M2 7h3" stroke="#eee" stroke-width="1" stroke-linecap="round"/><circle cx="7" cy="7" r="1.5" fill="none" stroke="#eee" stroke-width="0.8"/></svg>
+                  </div>
+                  <!-- avatar + message -->
+                  <div class="pb-conv-row">
+                    <div class="pb-avatar">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729z" fill="white"/></svg>
+                    </div>
+                    <div class="pb-conv-bubble">Let's get your device ready. I've pre-selected the most budget-friendly options for you below.</div>
+                  </div>
+                  <!-- product card -->
+                  <div class="pb-product-card">
+                    <div class="pb-product-header">
+                      <div class="pb-product-brand">Apple</div>
+                      <div class="pb-product-badge">5G Ultra phone</div>
+                    </div>
+                    <div class="pb-product-name">iPhone 17</div>
+                    <div class="pb-product-visual">
+                      <!-- simplified phone silhouette -->
+                      <svg width="36" height="60" viewBox="0 0 36 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="1" y="1" width="34" height="58" rx="6" fill="url(#iphoneGrad)" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
+                        <rect x="4" y="4" width="28" height="48" rx="4" fill="rgba(255,255,255,0.08)"/>
+                        <rect x="11" y="2" width="14" height="3" rx="1.5" fill="rgba(0,0,0,0.4)"/>
+                        <circle cx="18" cy="52" r="2" fill="rgba(255,255,255,0.15)"/>
+                        <defs>
+                          <linearGradient id="iphoneGrad" x1="0" y1="0" x2="36" y2="60" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#8B9EF5"/>
+                            <stop offset="0.5" stop-color="#6B7FE8"/>
+                            <stop offset="1" stop-color="#9B6BD4"/>
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    </div>
+                    <div class="pb-product-desc">With the A18 chip and Action and Camera Control buttons, iPhone 17 is super smart.</div>
+                    <div class="pb-product-actions">
+                      <div class="pb-product-action-btn"></div>
+                      <div class="pb-product-action-btn"></div>
+                      <div class="pb-product-action-btn"></div>
+                    </div>
+                  </div>
+                  <!-- input bar dark -->
+                  <div class="pb-inputbar pb-inputbar--dark">
+                    <span class="pb-input-text" style="color:#666;">Ask anything</span>
+                    <div class="pb-input-icons">
+                      <svg width="7" height="7" viewBox="0 0 7 7"><path d="M3.5 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 0V0.5M1 3.5H0.5M6.5 3.5H6M3.5 6v0.5" stroke="#666" stroke-width="0.7" fill="none"/></svg>
+                      <svg width="8" height="8" viewBox="0 0 8 8"><path d="M4 1v4.5M2 3.5l2 2 2-2" stroke="#666" stroke-width="0.8" fill="none" stroke-linecap="round"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </button>
+
+          <!-- ADVOCACY — Vodafone AI search -->
+          <button class="phone" data-phone="advocacy">
+            <div class="phone-stage">
+              <div class="phone-body phone-body--light">
+                <div class="phone-pill"></div>
+                <div class="phone-screen phone-screen--advocacy">
+                  <!-- status bar -->
+                  <div class="pb-status">
+                    <span class="pb-time">16:38</span>
+                    <div class="pb-icons">
+                      <svg width="10" height="7" viewBox="0 0 10 7"><rect x="0" y="3" width="2" height="4" rx="0.5" fill="#111"/><rect x="2.5" y="2" width="2" height="5" rx="0.5" fill="#111"/><rect x="5" y="1" width="2" height="6" rx="0.5" fill="#111"/><rect x="7.5" y="0" width="2" height="7" rx="0.5" fill="#111"/></svg>
+                      <span style="font-size:5px;color:#111;font-weight:600;">5G</span>
+                      <div class="pb-battery"></div>
+                    </div>
+                  </div>
+                  <!-- vodafone header bar -->
+                  <div class="pb-vf-header">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 4c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0 14c-2.67 0-5.03-1.31-6.47-3.32.03-2.14 4.31-3.32 6.47-3.32 2.15 0 6.44 1.18 6.47 3.32C17.03 18.69 14.67 20 12 20z" fill="#e60000"/></svg>
+                    <div style="flex:1"></div>
+                    <div class="pb-vf-close">✕</div>
+                  </div>
+                  <!-- AI Overview card -->
+                  <div class="pb-ai-overview">
+                    <div class="pb-ai-header">
+                      <svg width="8" height="8" viewBox="0 0 8 8"><path d="M4 0.5L5 3H7.5L5.5 4.5L6.2 7L4 5.5L1.8 7L2.5 4.5L0.5 3H3Z" fill="#e60000"/></svg>
+                      <span>AI Overview</span>
+                    </div>
+                    <p class="pb-ai-text">If your broadband is slow, consider these factors:</p>
+                    <ul class="pb-ai-list">
+                      <li><strong>Router Location:</strong> Ensure your router is elevated.</li>
+                      <li><strong>Connected Devices:</strong> Too many devices can slow your connection.</li>
+                      <li style="color:#bbb;"><strong>Usage:</strong> Streaming or gaming can consume…</li>
+                    </ul>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </button>
+
+        </div>
+
+
+
+        <style>
+        /* ── Rich phone styles ── */
+        .phone-body--light {
+          background: linear-gradient(160deg,#e8e8e8,#c8c8c8);
+          border: 1.5px solid #b0b0b0;
+          box-shadow: 0 24px 48px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.5);
+          overflow: hidden;
+        }
+        .phone-body--dark {
+          background: linear-gradient(160deg,#2a2a2a,#0f0f0f);
+          border: 1.5px solid #444;
+          box-shadow: 0 24px 48px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+          overflow: hidden;
+        }
+        .phone-pill {
+          position: absolute;
+          top: 7px; left: 50%;
+          transform: translateX(-50%);
+          width: 30%; height: 5px;
+          background: #000;
+          border-radius: 0 0 4px 4px;
+          z-index: 3;
+        }
+        .phone-screen--awareness { background: #f5f5f0; padding: 16px 7px 6px; overflow: hidden; }
+        .phone-screen--conversion { background: #1a1a1a; padding: 14px 7px 6px; overflow: hidden; }
+        .phone-screen--advocacy { background: #f0f0f0; padding: 14px 6px 4px; overflow: hidden; }
+
+        .pb-status {
+          display: flex; justify-content: space-between; align-items: center;
+          margin-bottom: 5px; padding: 0 2px;
+        }
+        .pb-status--dark { color: #eee; }
+        .pb-time { font-size: 6px; font-weight: 700; color: #111; font-family: var(--font-sans); }
+        .pb-status--dark .pb-time { color: #eee; }
+        .pb-icons { display: flex; align-items: center; gap: 3px; }
+        .pb-battery {
+          width: 10px; height: 5px;
+          border: 0.7px solid #555;
+          border-radius: 1px;
+          position: relative;
+        }
+        .pb-battery::before {
+          content:''; position:absolute; inset:1px;
+          background:#111; border-radius:0.5px;
+          width: 70%;
+        }
+        .pb-battery::after {
+          content:''; position:absolute;
+          right:-2.5px; top:1.5px;
+          width:1.5px; height:2px;
+          background:#555; border-radius:0 1px 1px 0;
+        }
+        .pb-battery--dark { border-color:#aaa; }
+        .pb-battery--dark::before { background:#eee; }
+        .pb-battery--dark::after { background:#aaa; }
+
+        .pb-nav {
+          display: flex; align-items: center; justify-content: space-between;
+          margin-bottom: 6px; padding: 0 2px;
+        }
+        .pb-nav--dark { color: #eee; }
+        .pb-nav-title {
+          font-size: 7px; font-weight: 600; color: #111;
+          font-family: var(--font-sans);
+        }
+        .pb-gpt-logo {
+          display: flex; justify-content: center;
+          margin: 8px 0 6px;
+        }
+        .pb-suggestions {
+          display: flex; gap: 4px; margin-bottom: 6px;
+        }
+        .pb-suggest-chip {
+          flex: 1;
+          background: rgba(0,0,0,0.05);
+          border-radius: 5px;
+          padding: 4px 4px;
+          display: flex; flex-direction: column; gap: 1px;
+        }
+        .pb-suggest-text { font-size: 5.5px; font-weight: 600; color: #111; line-height: 1.3; }
+        .pb-suggest-sub { font-size: 4.5px; color: #888; }
+        .pb-inputbar {
+          display: flex; align-items: center;
+          background: rgba(0,0,0,0.04);
+          border: 0.7px solid rgba(0,0,0,0.12);
+          border-radius: 999px;
+          padding: 3px 6px;
+          margin-bottom: 5px;
+          gap: 4px;
+        }
+        .pb-inputbar--dark {
+          background: rgba(255,255,255,0.06);
+          border-color: rgba(255,255,255,0.12);
+          margin-top: 4px;
+        }
+        .pb-input-text { font-size: 5.5px; color: #888; flex: 1; font-family: var(--font-sans); }
+        .pb-input-icons { display: flex; gap: 3px; align-items: center; }
+        .pb-keyboard { margin-top: 2px; }
+        .pb-key-row {
+          display: flex; justify-content: center; gap: 2px;
+          margin-bottom: 2px; font-size: 5px; color: #222;
+        }
+        .pb-key-row span { min-width: 8px; text-align: center; }
+        .pb-key-bottom { gap: 3px; }
+
+        /* Awareness chat elements */
+        .pb-user-msg {
+          align-self: flex-end;
+          background: #e9e9e9;
+          border-radius: 8px 8px 2px 8px;
+          padding: 4px 6px;
+          font-size: 5.5px; color: #111; line-height: 1.4;
+          max-width: 85%; margin-bottom: 5px;
+        }
+        .pb-gpt-row {
+          display: flex; gap: 4px; align-items: flex-start;
+          margin-bottom: 5px;
+        }
+        .pb-gpt-dot {
+          width: 11px; height: 11px; border-radius: 50%;
+          background: #f0f0f0;
+          border: 0.7px solid #ddd;
+          display: flex; align-items: center; justify-content: center;
+          flex-shrink: 0; margin-top: 1px;
+        }
+        .pb-gpt-response { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+        .pb-gpt-text { font-size: 5.5px; color: #222; line-height: 1.4; }
+        .pb-gpt-card {
+          background: #fff;
+          border: 0.7px solid #e0e0e0;
+          border-radius: 5px;
+          padding: 4px 5px;
+          display: flex; flex-direction: column; gap: 2px;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .pb-gpt-card-logo { font-size: 5px; font-weight: 700; color: #e60000; }
+        .pb-gpt-card-plan { font-size: 5.5px; font-weight: 600; color: #111; }
+        .pb-gpt-card-tag { font-size: 4.5px; color: #22aa55; }
+        .pb-inputbar--typed {
+          background: #fff;
+          border: 0.7px solid #ddd;
+          box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+          display: flex; align-items: center;
+          border-radius: 999px;
+          padding: 3px 3px 3px 6px;
+          gap: 3px; margin-top: auto;
+        }
+        .pb-input-send {
+          width: 12px; height: 12px; border-radius: 50%;
+          background: #111;
+          display: flex; align-items: center; justify-content: center;
+          flex-shrink: 0;
+        }
+
+        /* Conversion screen */
+        .pb-conv-row {
+          display: flex; gap: 4px; margin-bottom: 5px; align-items: flex-start;
+        }
+        .pb-avatar {
+          width: 12px; height: 12px; border-radius: 50%;
+          background: #333;
+          display: flex; align-items: center; justify-content: center;
+          flex-shrink: 0;
+        }
+        .pb-conv-bubble {
+          font-size: 5.5px; line-height: 1.4; color: #ddd;
+          background: rgba(255,255,255,0.06);
+          border-radius: 4px; padding: 4px 5px;
+          flex: 1;
+        }
+        .pb-product-card {
+          background: linear-gradient(135deg, #cc0000, #8b0000);
+          border-radius: 6px;
+          padding: 6px;
+          margin-bottom: 4px;
+        }
+        .pb-product-header {
+          display: flex; justify-content: space-between; align-items: center;
+          margin-bottom: 1px;
+        }
+        .pb-product-brand { font-size: 5px; color: rgba(255,255,255,0.8); font-family: var(--font-sans); }
+        .pb-product-badge {
+          font-size: 4px; color: #fff;
+          background: rgba(255,255,255,0.2);
+          padding: 1px 3px; border-radius: 3px;
+        }
+        .pb-product-name {
+          font-size: 9px; font-weight: 700; color: #fff;
+          margin-bottom: 4px; font-family: var(--font-sans);
+        }
+        .pb-product-visual {
+          display: flex; justify-content: center;
+          margin-bottom: 4px;
+        }
+        .pb-product-desc { font-size: 4.5px; color: rgba(255,255,255,0.75); line-height: 1.4; margin-bottom: 4px; }
+        .pb-product-actions { display: flex; gap: 3px; }
+        .pb-product-action-btn {
+          flex: 1; height: 8px;
+          background: rgba(255,255,255,0.15);
+          border-radius: 3px;
+        }
+
+        /* Advocacy screen */
+        .pb-vf-header {
+          display: flex; align-items: center; gap: 3px;
+          background: #fff;
+          margin: -2px -1px 4px;
+          padding: 4px 5px;
+          border-bottom: 0.5px solid rgba(0,0,0,0.1);
+        }
+        .pb-vf-close {
+          font-size: 7px; color: #888;
+          margin-left: auto;
+        }
+        .pb-ai-overview {
+          background: #fff;
+          border-radius: 6px;
+          padding: 5px 5px;
+          margin-bottom: 4px;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .pb-ai-header {
+          display: flex; align-items: center; gap: 3px;
+          margin-bottom: 3px;
+          font-size: 6px; font-weight: 700; color: #111;
+          font-family: var(--font-sans);
+        }
+        .pb-ai-text { font-size: 5px; color: #333; margin-bottom: 3px; line-height: 1.4; }
+        .pb-ai-list {
+          list-style: disc; padding-left: 7px; margin-bottom: 3px;
+        }
+        .pb-ai-list li { font-size: 4.5px; color: #444; line-height: 1.5; }
+        .pb-show-more {
+          width: 100%; background: transparent;
+          border: 0.7px solid rgba(0,0,0,0.15);
+          border-radius: 3px; font-size: 5px;
+          color: #555; padding: 2px 0; cursor: default;
+          margin-bottom: 3px;
+        }
+        .pb-ai-footer { font-size: 4.5px; color: #666; line-height: 1.4; }
+        .pb-result-cards { display: flex; gap: 3px; margin-bottom: 4px; }
+        .pb-result-card {
+          flex: 1; border-radius: 4px; padding: 4px 3px;
+          display: flex; flex-direction: column; gap: 2px;
+        }
+        .pb-result-card--red { background: #cc0000; }
+        .pb-rc-icon { font-size: 6px; }
+        .pb-rc-title { font-size: 4px; color: #fff; line-height: 1.3; font-weight: 600; }
+        .pb-rc-type { font-size: 4px; color: rgba(255,255,255,0.7); margin-top: auto; }
+        .pb-vf-inputbar {
+          display: flex; align-items: center;
+          background: #fff;
+          border: 0.7px solid rgba(0,0,0,0.12);
+          border-radius: 999px;
+          padding: 3px 3px 3px 5px;
+          margin-bottom: 3px; gap: 3px;
+        }
+        .pb-vf-input-text { font-size: 5px; color: #aaa; flex: 1; }
+        .pb-vf-send {
+          width: 12px; height: 12px; border-radius: 50%;
+          background: #e60000;
+          display: flex; align-items: center; justify-content: center;
+        }
+        .pb-browser-nav {
+          display: flex; align-items: center; gap: 4px;
+          padding: 0 2px; font-size: 6px; color: #888;
+        }
+
+        /* Phone labels below grid */
+        .phone-labels {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: clamp(8px,2vw,20px);
+          margin-top: 16px;
+        }
+        .phone-label {
+          display: flex; flex-direction: column; align-items: center; gap: 4px;
+          text-align: center;
+        }
+        .phone-label-kicker {
+          font-family: var(--font-mono);
+          font-size: 10px;
+          letter-spacing: 0.15em;
+          text-transform: uppercase;
+          color: var(--fg-dim);
+        }
+        .phone-label-title {
+          font-family: var(--font-serif);
+          font-size: clamp(14px, 2.5vw, 20px);
+          font-weight: 400;
+          color: var(--fg);
+          letter-spacing: -0.01em;
+        }
+        </style>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 — GOODBYE CHATBOT -->
+  <section class="slide" data-screen-label="06 Goodbye Chatbot Hello Conversation">
+    <div class="contrast">
+      <div class="eyebrow">Chapter 06 &nbsp; Why Conversational AI</div>
+      <div class="contrast-hero">
+        <div class="contrast-side old">
+          <span class="kicker">Goodbye</span>
+          <h2>Chatbot.</h2>
+        </div>
+        <div class="contrast-arrow">→</div>
+        <div class="contrast-side new">
+          <span class="kicker">Hello</span>
+          <h2><em>Conversation.</em></h2>
+        </div>
+      </div>
+      <div class="context-row">
+        <div class="context-num">900+</div>
+        <div class="context-text">
+          places to buy a phone in the UK. VF3's goal: <strong>become the #1 telco for CX</strong> in a world where the brand is increasingly <strong>disintermediated by AI</strong>.
+        </div>
+      </div>
+      <div class="insight-grid">
+        <div class="insight">
+          <div class="insight-head">What we're seeing</div>
+          <ul class="insight-list">
+            <li>The customer journey is collapsing.</li>
+            <li>Visibility is now performance-driven.</li>
+            <li>Strong conversational AI foundations are non-negotiable.</li>
+          </ul>
+        </div>
+        <div class="insight">
+          <div class="insight-head">What this means for VF3</div>
+          <ul class="insight-list">
+            <li>A single, cohesive, agentic experience.</li>
+            <li>Conversations over clicks.</li>
+            <li>Data-led, not assumption-led.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /deck -->
+
+<div class="swipe-hint" id="swipeHint">Swipe →</div>
+
+<nav class="chrome-bottom">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous"><span>←</span><span>Prev</span></button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn primary" id="nextBtn" aria-label="Next"><span>Next</span><span>→</span></button>
+</nav>
+
+<div class="tweaks-panel" id="tweaksPanel">
+  <div class="tweaks-title">
+    <span>Tweaks</span>
+    <button class="tweaks-close" id="tweaksClose" aria-label="Close">✕</button>
+  </div>
+  <div class="tweak-group">
+    <div class="tweak-label">Aesthetic</div>
+    <div class="tweak-options" data-tweak="theme">
+      <button class="tweak-chip" data-value="editorial">Editorial dark</button>
+      <button class="tweak-chip" data-value="light">Editorial light</button>
+      <button class="tweak-chip" data-value="monochrome">Monochrome</button>
+    </div>
+  </div>
+  <div class="tweak-group">
+    <div class="tweak-label">Motion intensity</div>
+    <div class="tweak-options" data-tweak="motion">
+      <button class="tweak-chip" data-value="0.4">Subtle</button>
+      <button class="tweak-chip" data-value="1">Default</button>
+      <button class="tweak-chip" data-value="1.6">Cinematic</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TWEAK_DEFAULTS = { "theme": "editorial", "motion": 1.6 };
+
+const SLIDES = document.querySelectorAll('.slide');
+const TOTAL = SLIDES.length;
+let cur = 0;
+let tweaks = { ...TWEAK_DEFAULTS };
+
+try {
+  const saved = localStorage.getItem('vf-deck-position');
+  if (saved !== null) { const n = parseInt(saved,10); if (!isNaN(n) && n>=0 && n<TOTAL) cur=n; }
+  const savedTweaks = localStorage.getItem('vf-deck-tweaks');
+  if (savedTweaks) tweaks = { ...tweaks, ...JSON.parse(savedTweaks) };
+} catch {}
+
+function applyTweaks() {
+  document.body.setAttribute('data-theme', tweaks.theme);
+  document.documentElement.style.setProperty('--motion-scale', tweaks.motion);
+  document.querySelectorAll('[data-tweak]').forEach(group => {
+    const key = group.getAttribute('data-tweak');
+    const val = String(tweaks[key]);
+    group.querySelectorAll('.tweak-chip').forEach(c => {
+      c.classList.toggle('active', c.getAttribute('data-value') === val);
+    });
+  });
+  try { localStorage.setItem('vf-deck-tweaks', JSON.stringify(tweaks)); } catch {}
+}
+
+function setTweak(key, value) {
+  if (key === 'motion') value = parseFloat(value);
+  tweaks[key] = value;
+  applyTweaks();
+  try { window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [key]: value } }, '*'); } catch {}
+}
+
+function show(n, opts={}) {
+  const next = Math.max(0, Math.min(TOTAL-1, n));
+  if (next === cur && !opts.force) return;
+  SLIDES.forEach((s,i) => {
+    s.classList.toggle('active', i === next);
+    s.classList.toggle('prev', i < next);
+  });
+  cur = next;
+  updateChrome();
+  try { localStorage.setItem('vf-deck-position', String(cur)); } catch {}
+  try { window.parent.postMessage({ slideIndexChanged: cur }, '*'); } catch {}
+  document.querySelectorAll('.slide:not(.active) .accordion.open').forEach(a => a.classList.remove('open'));
+  if (cur === 1) runCounters();
+}
+
+function updateChrome() {
+  document.getElementById('slideCur').textContent = String(cur+1).padStart(2,'0');
+  document.getElementById('slideTotal').textContent = String(TOTAL).padStart(2,'0');
+  document.getElementById('progressFill').style.width = `${((cur+1)/TOTAL)*100}%`;
+  document.getElementById('prevBtn').disabled = cur===0;
+  const nextBtn = document.getElementById('nextBtn');
+  if (cur===TOTAL-1) {
+    nextBtn.querySelector('span:first-child').textContent = 'Restart';
+    nextBtn.querySelector('span:last-child').textContent = '↻';
+  } else {
+    nextBtn.querySelector('span:first-child').textContent = 'Next';
+    nextBtn.querySelector('span:last-child').textContent = '→';
+  }
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===cur));
+}
+
+// Build dots
+const dotsEl = document.getElementById('dots');
+for (let i=0; i<TOTAL; i++) {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.setAttribute('aria-label', `Slide ${i+1}`);
+  b.addEventListener('click', () => show(i));
+  dotsEl.appendChild(b);
+}
+
+document.getElementById('prevBtn').addEventListener('click', () => show(cur-1));
+document.getElementById('nextBtn').addEventListener('click', () => { if(cur===TOTAL-1) show(0); else show(cur+1); });
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.closest('.tweak-chip, button')) return;
+  if (e.key==='ArrowRight'||e.key===' ') { e.preventDefault(); show(cur+1>=TOTAL?0:cur+1); }
+  else if (e.key==='ArrowLeft') { e.preventDefault(); show(cur-1); }
+  else if (e.key==='Home') show(0);
+  else if (e.key==='End') show(TOTAL-1);
+});
+
+// Swipe
+let touchStartX=null, touchStartY=null, touchStartT=0;
+const deck = document.getElementById('deck');
+deck.addEventListener('touchstart', (e) => {
+  const t=e.touches[0]; touchStartX=t.clientX; touchStartY=t.clientY; touchStartT=Date.now();
+}, {passive:true});
+deck.addEventListener('touchend', (e) => {
+  if (touchStartX===null) return;
+  const t=e.changedTouches[0];
+  const dx=t.clientX-touchStartX, dy=t.clientY-touchStartY;
+  const dt=Date.now()-touchStartT;
+  const absX=Math.abs(dx), absY=Math.abs(dy);
+  if (absX>60 && absX>absY*1.4 && dt<600) {
+    if (dx<0) show(cur+1>=TOTAL?0:cur+1);
+    else show(cur-1);
+  }
+  touchStartX=touchStartY=null;
+}, {passive:true});
+
+// Pillar tabs
+document.querySelectorAll('.pillar-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const key = tab.getAttribute('data-pillar');
+    tab.parentElement.querySelectorAll('.pillar-tab').forEach(t => t.classList.toggle('active', t===tab));
+    const body = tab.closest('.pillars').querySelector('.pillar-body');
+    body.querySelectorAll('.pillar-panel').forEach(p => p.classList.toggle('active', p.getAttribute('data-pillar')===key));
+  });
+});
+
+// Accordions
+document.querySelectorAll('.accordion-head').forEach(h => {
+  h.addEventListener('click', () => h.closest('.accordion').classList.toggle('open'));
+});
+
+// Beat expanders (slide 3)
+document.querySelectorAll('.beat').forEach(beat => {
+  beat.addEventListener('click', () => beat.classList.toggle('open'));
+});
+
+// Stat counters
+function easeOutCubic(t) { return 1 - Math.pow(1-t,3); }
+function runCounters() {
+  const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-scale')) || 1;
+  document.querySelectorAll('.slide.active .count').forEach(el => {
+    const target = parseFloat(el.getAttribute('data-target'));
+    const suffix = el.getAttribute('data-suffix') || '';
+    const dur = 1100 * ms;
+    if (ms<0.05) { el.textContent=target+suffix; return; }
+    const start = performance.now();
+    function step(now) {
+      const t = Math.min(1,(now-start)/dur);
+      const v = target * easeOutCubic(t);
+      const display = Number.isInteger(target) ? Math.round(v) : v.toFixed(1);
+      el.textContent = display + suffix;
+      if (t<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+// Particles
+(function() {
+  const el = document.getElementById('particles');
+  for (let i=0; i<24; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = (Math.random()*100)+'%';
+    p.style.top = (Math.random()*100)+'%';
+    p.style.animationDelay = (Math.random()*12)+'s';
+    p.style.opacity = (0.2+Math.random()*0.5).toFixed(2);
+    el.appendChild(p);
+  }
+})();
+
+// Tweaks panel
+const panel = document.getElementById('tweaksPanel');
+window.addEventListener('message', (e) => {
+  const t = e.data && e.data.type;
+  if (t==='__activate_edit_mode') panel.classList.add('open');
+  else if (t==='__deactivate_edit_mode') panel.classList.remove('open');
+});
+document.getElementById('tweaksClose').addEventListener('click', () => panel.classList.remove('open'));
+document.querySelectorAll('[data-tweak]').forEach(group => {
+  const key = group.getAttribute('data-tweak');
+  group.querySelectorAll('.tweak-chip').forEach(chip => {
+    chip.addEventListener('click', () => setTweak(key, chip.getAttribute('data-value')));
+  });
+});
+
+// Swipe hint
+if (window.innerWidth<900 && !localStorage.getItem('vf-hint-seen')) {
+  const h = document.getElementById('swipeHint');
+  h.classList.add('visible');
+  setTimeout(() => {
+    h.classList.remove('visible');
+    try { localStorage.setItem('vf-hint-seen','1'); } catch {}
+  }, 3500);
+}
+
+applyTweaks();
+show(cur, {force:true});
+setTimeout(() => { if (cur===1) runCounters(); }, 50);
+try { window.parent.postMessage({ type: '__edit_mode_available' }, '*'); } catch {}
+</script>
+</body>
+</html>
